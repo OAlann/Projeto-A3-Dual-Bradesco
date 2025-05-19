@@ -21,8 +21,8 @@ O projeto tem como objetivo prevenir o golpe do "presente", em que criminosos ut
 - API REST documentada
 
 ## 👨‍💻 Integrantes
-- Alan Araújo (Back-end)
-- Pedro (Segurança)
-- Matheus Henrique (Banco de Dados)
-- ... (DevOps / Docker)
-- ... (DevOps / Docker)
+- João Kanegae
+- Pedro Rodrigues
+- 
+- 
+- Alan Araújo
