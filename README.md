@@ -23,6 +23,6 @@ O projeto tem como objetivo prevenir o golpe do "presente", em que criminosos ut
 ## 👨‍💻 Integrantes
 - João Kanegae
 - Pedro Rodrigues
-- 
-- 
+- Rafael De Almeida
+- Matheus Henrique
 - Alan Araújo
