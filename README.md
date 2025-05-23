@@ -1,4 +1,4 @@
-# FaceGuard - Prevenção ao Golpe do Presente
+# SafeID - Prevenção ao Golpe do Presente
 
 ## 💡 Descrição
 O projeto tem como objetivo prevenir o golpe do "presente", em que criminosos utilizam dados pessoais e reconhecimento facial para abrir contas ou contratar empréstimos falsos. A plataforma permite o registro de denúncias e envia alertas automáticos em casos suspeitos.
