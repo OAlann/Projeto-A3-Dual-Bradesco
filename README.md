@@ -89,7 +89,3 @@ O objetivo é proteger tanto os usuários finais quanto as plataformas que a uti
 - Rafael De Almeida
 - Matheus Henrique
 - Alan Araújo
-
-## Screenshots
-
-Você pode ver capturas de tela da aplicação [aqui](screenshots.md).
