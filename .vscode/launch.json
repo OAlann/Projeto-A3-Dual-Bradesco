@@ -1,0 +1,32 @@
+{
+    // Use o IntelliSense para saber mais sobre os atributos possíveis.
+    // Focalizar para exibir as descrições dos atributos existentes.
+    // Para obter mais informações, acesse: https://go.microsoft.com/fwlink/?linkid=830387
+        "version": "0.2.0",
+        "configurations": [
+    {
+      "type": "java",
+      "name": "Launch auth-service",
+      "request": "launch",
+      "mainClass": "com.bradescosafeid.auth_service.AuthServiceApplication",
+      "projectName": "auth-service",
+      "cwd": "${workspaceFolder}/auth-service"
+    },
+    {
+      "type": "java",
+      "name": "Launch transfer-service",
+      "request": "launch",
+      "mainClass": "com.bradescosafeid.transfer_service.TransferServiceApplication",
+      "projectName": "transfer-service",
+      "cwd": "${workspaceFolder}/transfer-service"
+    },
+    {
+      "type": "java",
+      "name": "Launch api-gateway",
+      "request": "launch",
+      "mainClass": "com.bradescosafeid.api_gateway.ApiGatewayApplication",
+      "projectName": "api-gateway",
+      "cwd": "${workspaceFolder}/api-gateway"
+    }
+  ]
+}

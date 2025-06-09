@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste Bradesco SafeID API</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f4; color: #333; display: flex; flex-direction: column; align-items: center; }
+        .container { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+        .panel { background-color: white; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); padding: 20px; width: 350px; margin-top: 20px; }
+        h2 { color: #d81e05; border-bottom: 2px solid #f4f4f4; padding-bottom: 10px; }
+        form { display: flex; flex-direction: column; gap: 15px; }
+        input { padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        button { background-color: #d81e05; color: white; border: none; padding: 12px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        button:hover { background-color: #a11604; }
+        .hidden { display: none; }
+        #status, #loginStatus, #transferStatus { margin-top: 15px; font-weight: bold; padding: 10px; border-radius: 4px; }
+        .success { color: #155724; background-color: #d4edda; }
+        .error { color: #721c24; background-color: #f8d7da; }
+        #qr-code-area { text-align: center; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+    <h1>Painel de Teste - Bradesco SafeID Microservices</h1>
+
+    <div class="container">
+        <div id="register-panel" class="panel">
+            <h2>1. Registrar Novo Usuário</h2>
+            <form id="register-form">
+                <input type="text" id="reg-username" placeholder="Usuário" required>
+                <input type="password" id="reg-password" placeholder="Senha (mín 8 chars)" required>
+                <input type="text" id="reg-mfa-desc" placeholder="Descrição 2FA (ex: Meu Celular)" value="Bradesco SafeID">
+                <input type="number" id="reg-max-value" placeholder="Valor Limite para 2FA (ex: 500.00)" step="0.01" required>
+                <button type="submit">Registrar</button>
+            </form>
+            <div id="status"></div>
+            <div id="qr-code-area"></div>
+        </div>
+
+        <div id="login-panel" class="panel">
+            <h2>2. Fazer Login</h2>
+            <form id="login-form">
+                <input type="text" id="login-username" placeholder="Usuário" required>
+                <input type="password" id="login-password" placeholder="Senha" required>
+                <input type="text" id="login-2fa" placeholder="Código 2FA de 6 dígitos" required>
+                <button type="submit">Login</button>
+            </form>
+            <div id="loginStatus"></div>
+        </div>
+
+        <div id="transfer-panel" class="panel hidden">
+            <h2>3. Fazer Transferência</h2>
+            <p>Logado como: <b id="loggedInUser"></b></p>
+            <form id="transfer-form">
+                <input type="text" id="transfer-key" placeholder="Chave do Destinatário" required>
+                <input type="number" id="transfer-amount" placeholder="Valor a Transferir" step="0.01" required>
+                <input type="text" id="transfer-2fa" class="hidden" placeholder="Código 2FA (valor alto)">
+                <button type="submit">Transferir</button>
+            </form>
+            <div id="transferStatus"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000'; // URL do nosso API Gateway
+        let jwtToken = null;
+        let userMaxValue = 0;
+
+        // Referências aos elementos do DOM
+        const registerForm = document.getElementById('register-form');
+        const loginForm = document.getElementById('login-form');
+        const transferForm = document.getElementById('transfer-form');
+        const transferPanel = document.getElementById('transfer-panel');
+        const statusDiv = document.getElementById('status');
+        const loginStatusDiv = document.getElementById('loginStatus');
+        const transferStatusDiv = document.getElementById('transferStatus');
+        const qrCodeArea = document.getElementById('qr-code-area');
+        const loggedInUserSpan = document.getElementById('loggedInUser');
+        const transfer2faInput = document.getElementById('transfer-2fa');
+
+        // Função para mostrar mensagens
+        function showMessage(element, message, isError = false) {
+            element.textContent = message;
+            element.className = isError ? 'error' : 'success';
+        }
+        
+        // Decodificar JWT para pegar maxValue (forma simples, sem validação de assinatura)
+        function decodeJwt(token) {
+            try {
+                const base64Url = token.split('.')[1];
+                const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+                const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+                    return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                }).join(''));
+                return JSON.parse(jsonPayload);
+            } catch (e) {
+                return null;
+            }
+        }
+
+
+        // Event Listener para o formulário de REGISTRO
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('reg-username').value;
+            const password = document.getElementById('reg-password').value;
+            const mfaDescription = document.getElementById('reg-mfa-desc').value;
+            const maxValue = document.getElementById('reg-max-value').value;
+            
+            qrCodeArea.innerHTML = '';
+            
+            try {
+                const response = await fetch(`${API_URL}/api/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password, mfaDescription, maxValue: parseFloat(maxValue) })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    showMessage(statusDiv, `Usuário ${data.username} registrado! Escaneie o QR Code.`);
+                    qrCodeArea.innerHTML = `
+                        <p>Escaneie com seu app de autenticação:</p>
+                        <img src="data:image/png;base64,${data.qrCodeBase64}" alt="QR Code">
+                        <p>Ou use o código manual: <b>${data.manualCode}</b></p>
+                    `;
+                } else {
+                    const error = await response.text();
+                    showMessage(statusDiv, `Erro: ${response.status} - ${error}`, true);
+                }
+            } catch (err) {
+                showMessage(statusDiv, `Erro de conexão com a API. Verifique se ela está no ar.`, true);
+            }
+        });
+
+        // Event Listener para o formulário de LOGIN
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+            const twoFactorCode = document.getElementById('login-2fa').value;
+
+            try {
+                const response = await fetch(`${API_URL}/api/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password, twoFactorCode })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    jwtToken = data.token;
+                    const payload = decodeJwt(jwtToken);
+                    userMaxValue = payload ? parseFloat(payload.maxValue) : 0;
+                    
+                    showMessage(loginStatusDiv, 'Login bem-sucedido!');
+                    loggedInUserSpan.textContent = payload ? payload.sub : 'desconhecido';
+                    transferPanel.classList.remove('hidden'); // Mostra o painel de transferência
+                } else {
+                    const error = await response.text();
+                    showMessage(loginStatusDiv, `Erro: ${response.status} - ${error}`, true);
+                }
+            } catch (err) {
+                showMessage(loginStatusDiv, `Erro de conexão com a API.`, true);
+            }
+        });
+        
+        // Event Listener para o formulário de TRANSFERÊNCIA
+        transferForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!jwtToken) {
+                showMessage(transferStatusDiv, 'Você não está logado.', true);
+                return;
+            }
+
+            const recipientKey = document.getElementById('transfer-key').value;
+            const amount = parseFloat(document.getElementById('transfer-amount').value);
+            const twoFactorCode = document.getElementById('transfer-2fa').value;
+
+            if (amount > userMaxValue && !twoFactorCode) {
+                transfer2faInput.classList.remove('hidden');
+                showMessage(transferStatusDiv, `Valor acima de R$${userMaxValue}. Por favor, insira o código 2FA.`, true);
+                return;
+            } else if (amount <= userMaxValue) {
+                 transfer2faInput.classList.add('hidden');
+            }
+
+            const body = { recipientKey, amount };
+            if (twoFactorCode) {
+                body.twoFactorCode = twoFactorCode;
+            }
+
+            // ---- INÍCIO DA MODIFICAÇÃO PARA DEBUG ----
+            console.log("===================================");
+            console.log("Frontend - Enviando o seguinte token:");
+            console.log(jwtToken);
+            console.log("===================================");
+            // ---- FIM DA MODIFICAÇÃO PARA DEBUG ----
+
+            try {
+                const response = await fetch(`${API_URL}/api/transfers`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${jwtToken}`
+                    },
+                    body: JSON.stringify(body)
+                });
+                
+                const data = await response.json();
+                if (response.ok) {
+                    showMessage(transferStatusDiv, data.message);
+                } else {
+                    showMessage(transferStatusDiv, `Erro: ${response.status} - ${data.message}`, true);
+                }
+            } catch(err) {
+                showMessage(transferStatusDiv, `Erro de conexão com a API.`, true);
+            }
+        });
+
+    </script>
+</body>
+</html>
