@@ -8,21 +8,26 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import org.springframework.web.client.RestTemplate;
+import com.bradescosafeid.transfer_service.dto.ValidationRequest;
+import com.bradescosafeid.transfer_service.dto.ValidationResponse;
+
 import java.math.BigDecimal;
 
 @RestController
 @RequestMapping("/api/transfers")
-// @CrossOrigin
 public class TransferApiController {
 
     @Autowired
     private TransferLogService transferLogService;
 
-    // NOTA: A lógica de validação 2FA e de limite de usuário será adicionada depois,
-    // quando implementarmos a comunicação entre serviços.
+    @Autowired
+    private RestTemplate restTemplate;
+
+    private final String AUTH_SERVICE_URL = "http://localhost:8080/api/auth/validate-code";
+
     @PostMapping
     public ResponseEntity<ApiResponse> makeTransfer(
-            // O @RequestHeader nos permitirá pegar informações do usuário passadas pelo API Gateway
             @RequestHeader("X-Authenticated-User") String username,
             @RequestHeader("X-User-Max-Value") String userMaxValue,
             @Valid @RequestBody TransferRequest transferRequest) {
@@ -30,14 +35,30 @@ public class TransferApiController {
         BigDecimal amount = transferRequest.amount();
         BigDecimal maxValue = new BigDecimal(userMaxValue);
 
-        // Lógica simplificada por enquanto
         if (amount.compareTo(maxValue) > 0) {
-             // Futuramente, aqui validaremos o código 2FA
-            transferLogService.logTransferAttempt(username, transferRequest.recipientKey(), maxValue, amount, "PENDENTE_2FA_API");
-            return ResponseEntity.status(400).body(new ApiResponse(false, "Transferência acima do limite requer validação 2FA."));
+            if (transferRequest.twoFactorCode() == null || transferRequest.twoFactorCode().isBlank()) {
+                transferLogService.logTransferAttempt(username, transferRequest.recipientKey(), maxValue, amount, "ERRO_2FA_AUSENTE");
+                return ResponseEntity.status(400).body(new ApiResponse(false, "Transferência acima do limite requer código 2FA."));
+            }
+
+            ValidationRequest validationRequest = new ValidationRequest(username, transferRequest.twoFactorCode());
+            try {
+                ResponseEntity<ValidationResponse> response = restTemplate.postForEntity(AUTH_SERVICE_URL, validationRequest, ValidationResponse.class);
+                
+                // ✔️ LÓGICA CORRIGIDA E MAIS SEGURA
+                ValidationResponse validationBody = response.getBody();
+                if (validationBody == null || !validationBody.isValid()) {
+                    transferLogService.logTransferAttempt(username, transferRequest.recipientKey(), maxValue, amount, "ERRO_2FA_INVALIDO");
+                    return ResponseEntity.status(401).body(new ApiResponse(false, "Código 2FA inválido."));
+                }
+
+            } catch (Exception e) {
+                transferLogService.logTransferAttempt(username, transferRequest.recipientKey(), maxValue, amount, "ERRO_COMUNICACAO_AUTH");
+                return ResponseEntity.status(500).body(new ApiResponse(false, "Erro interno ao validar o código 2FA. Tente novamente."));
+            }
         }
 
         transferLogService.logTransferAttempt(username, transferRequest.recipientKey(), maxValue, amount, "CONCLUIDA_API");
-        return ResponseEntity.ok(new ApiResponse(true, "Transferência para " + transferRequest.recipientKey() + " processada."));
+        return ResponseEntity.ok(new ApiResponse(true, "Transferência para " + transferRequest.recipientKey() + " processada com sucesso."));
     }
 }

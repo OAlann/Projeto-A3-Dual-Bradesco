@@ -36,6 +36,8 @@ public class WebSecurityConfig {
         http
             .csrf(csrf -> csrf.disable()) // Desabilita CSRF para APIs stateless
             .authorizeHttpRequests(authorize -> authorize
+                // Rota para checagem do 2fa no ato da transferência
+                .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/validate-code").permitAll()
                 // Permite acesso público aos endpoints de registro e login
                 .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
                 // Todas as outras requisições exigem autenticação

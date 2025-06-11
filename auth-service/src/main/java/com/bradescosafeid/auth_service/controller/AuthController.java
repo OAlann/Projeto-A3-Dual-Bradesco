@@ -10,7 +10,10 @@ import com.bradescosafeid.auth_service.config.JwtTokenUtil;
 import com.bradescosafeid.auth_service.dto.LoginRequest;
 import com.bradescosafeid.auth_service.dto.LoginResponse;
 import com.bradescosafeid.auth_service.dto.RegistrationResponse;
+import com.bradescosafeid.auth_service.dto.ValidationRequest;
+import com.bradescosafeid.auth_service.dto.ValidationResponse;
 import com.bradescosafeid.auth_service.model.UserDto;
+import com.bradescosafeid.auth_service.service.TwoFactorService;
 import com.bradescosafeid.auth_service.service.UserService;
 import jakarta.persistence.EntityExistsException;
 import jakarta.validation.Valid;
@@ -39,6 +42,21 @@ public class AuthController {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private TwoFactorService twoFactorService;
+
+    @PostMapping("/validate-code")
+    public ResponseEntity<ValidationResponse> validateCode(@Valid @RequestBody ValidationRequest validationRequest) {
+        UserDto userDto = userService.getUserDtoByUsername(validationRequest.username());
+    if (userDto == null) {
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found");
+    }
+
+    boolean isValid = twoFactorService.isCodeValid(userDto.getMfaSecret(), validationRequest.twoFactorCode());
+    
+    return ResponseEntity.ok(new ValidationResponse(isValid));
+}
 
     @PostMapping("/register")
     public ResponseEntity<RegistrationResponse> registerUser(@Valid @RequestBody UserDto userDto) {
@@ -80,5 +98,6 @@ public class AuthController {
         final String token = jwtTokenUtil.generateToken(userDetails, userDto); // Passa o userDto para gerar o token
 
         return ResponseEntity.ok(new LoginResponse(token));
+
     }
 }
