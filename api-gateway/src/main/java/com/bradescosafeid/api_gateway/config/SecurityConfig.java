@@ -16,6 +16,7 @@ public class SecurityConfig {
         http
             .csrf(ServerHttpSecurity.CsrfSpec::disable)
             .authorizeExchange(exchange -> exchange
+                .pathMatchers(HttpMethod.GET, "/**").permitAll() // Permitiria acesso a todas as páginas do frontend
                 // Rotas públicas são permitidas
                 .pathMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
                 .pathMatchers(HttpMethod.OPTIONS, "/**").permitAll()

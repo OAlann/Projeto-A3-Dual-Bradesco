@@ -22,11 +22,30 @@
     },
     {
       "type": "java",
+      "name": "Launch front-end",
+      "request": "launch",
+      "mainClass": "com.bradescosafeid.front_end.FrontEndApplication",
+      "projectName": "front-end",
+      "cwd": "${workspaceFolder}/front-end"
+    },
+    {
+      "type": "java",
       "name": "Launch api-gateway",
       "request": "launch",
       "mainClass": "com.bradescosafeid.api_gateway.ApiGatewayApplication",
       "projectName": "api-gateway",
       "cwd": "${workspaceFolder}/api-gateway"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Launch All Services",
+      "configurations": [
+        "Launch auth-service",
+        "Launch transfer-service",
+        "Launch front-end",
+        "Launch api-gateway"
+      ]
     }
   ]
 }
