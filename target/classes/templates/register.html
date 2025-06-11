@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Registro</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <link rel="stylesheet" href="/css/style.css" />
+</head>
+
+<body>
+    <main>
+        <div class="header">
+            <h1>Registro</h1>
+        </div>
+        <div class="">
+            <form action="/user/register" th:object="${user}" method="POST" enctype="utf8">
+                <div class="col">
+                    <label for="username">Usuário:</label>
+                    <p class="error" th:each="error: ${#fields.errors('username')}" th:text="${error}"></p>
+                    <input id="username" th:field="*{username}" required />
+                </div>
+                <div class="col">
+                    <label for="password">Senha:</label>
+                    <p class="error" th:each="error : ${#fields.errors('password')}" th:text="${error}"></p>
+                    <input id="password" type="password" th:field="*{password}" min="8" required />
+                </div>
+                <div class="col">
+                    <label for="max_value">Informe o valor máximo de transferência:</label>
+                    <p class="error" th:each="error : ${#fields.errors('maxValue')}" th:text="${error}"></p>
+                    <input id="max_value" th:field="*{maxValue}"  required />
+                </div>
+                <div class="col">
+                    <label for="mfaDescription">Descrição 2FA:</label>
+                    <p class="error" th:each="error : ${#fields.errors('mfaDescription')}" th:text="${error}"></p>
+                    <input id="mfaDescription" type="text" th:field="*{mfaDescription}" />
+                </div>
+
+                <div class="col">
+                    <input class="button btn-register" type="submit" value="Criar conta" />
+                </div>
+
+            </form>
+        </div>
+    </main>
+</body>
+
+</html>

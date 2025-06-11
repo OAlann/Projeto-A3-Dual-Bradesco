@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"> <head>
+    <title>Registrado!</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <link rel="stylesheet" href="/css/style.css" th:href="@{/css/style.css}" /> </head>
+<body>
+    <main>
+        <div class="header">
+            <h1>Sucesso, você está registrado!</h1>
+        </div>
+        <div class="banner" th:if="${user != null}">
+            <div class="col">
+                <p>Olá <span class="username" th:text="${user.username}">User</span>!</p> <p>Por favor, escaneie este QR Code com seu aplicativo de autenticação 2FA. Depois disso, você poderá fazer login usando o código 2FA.</p>
+                
+                <div th:if="${QrCodeBase64 != null AND qrCodeError == null}">
+                    <p><img th:src="'data:image/png;base64,' + ${QrCodeBase64}" alt="QR Code" /></p>
+                </div>
+                <div th:if="${qrCodeError != null}" class="error">
+                    <p th:text="${qrCodeError}">Erro ao carregar o código QR.</p>
+                </div>
+
+                <div class.warning> <p><span class="error">AVISO: </span>Saia desta página somente se tiver escaneado o QR Code,
+                        caso contrário não será possível recuperá-lo.</p>
+                </div>
+                <div class="col" style="margin-top: 20px;"> <p>Acesse a página de login:</p> <a class="button btn-home-page" href="/login" th:href="@{/login}">Login</a>
+                </div>
+            </div>
+        </div>
+        <div class="banner" th:if="${user == null}">
+             <p>Informações do usuário não encontradas. Por favor <a th:href="@{/user/register}">registre</a> novamente.</p>
+        </div>
+    </main>
+</body>
+</html>
