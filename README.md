@@ -69,8 +69,9 @@ O projeto é composto por três serviços principais que trabalham em conjunto:
 * **Microsserviços**: A arquitetura é totalmente baseada em microsserviços **(api-gateway, auth-service, transfer-service)**.
 * **Testes unitários**: O projeto possui arquivos de teste para cada microsserviço **(ex: AuthServiceApplicationTests.java)**.
 * **Uso de pelo menos 2 tabelas relacionadas**: o projeto utiliza a tabela users (no auth-service) e transfer_logs (no transfer-service), que estão logicamente relacionadas pelo nome de usuário.
-* **Cobertura de testes de unidade de pelo menos 80%**: Em Desenvolvimento
-* **Containers Docker**: Em Desenvolvimento
+* **Cobertura de testes de unidade de pelo menos 80%**: Cobertura dos 4 microsserviços acima de 80%.
+* **Containers Docker**: Aplicação está utilizando Docker compose como Container.
+* **Hospedagem**: Azure
 
 ---
 
@@ -161,8 +162,8 @@ O projeto é composto por três serviços principais que trabalham em conjunto:
 ## Integrantes
 
 * João Pedro Kanegae Ohonishi - RA: 12522218740
-* Pedro Rodrigues - RA:
+* Pedro Rodrigues de Oliveira Junior - RA: 12525138689
 * Raphael De Almeida - RA: 1252326397
-* Matheus Henrique - RA:
+* Matheus Henrique - RA: 
 * Alan Araújo Santos - RA: 12522221956
-* Carlos Augusto - RA:
+* Carlos Augusto Mantovani da Silva - RA: 12525174571
