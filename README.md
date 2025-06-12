@@ -35,6 +35,12 @@ O projeto é composto por três serviços principais que trabalham em conjunto:
     * Expõe um endpoint protegido (`/api/transfers`) que só pode ser acessado através do API Gateway.
     * Recebe os dados do usuário autenticado através dos headers injetados pelo gateway para autorizar e processar as transações.
 
+4.  **Serviço de Interface Web (`front-end`)**
+    * Microsserviço Spring Boot responsável por servir a interface web (Single Page Application) para o usuário final.
+    * Atua como um servidor web, entregando um único arquivo (index.html) que contém toda a lógica de front-end, incluindo HTML, CSS e JavaScript.
+    * A interface permite que o usuário interaja com o sistema para realizar operações como cadastro, login e transferências. Toda a comunicação com o backend é feita através de chamadas ao API Gateway.
+    * Roda na Porta: `8082`.
+
 ---
 
 ## Fluxo da Aplicação
@@ -154,9 +160,9 @@ O projeto é composto por três serviços principais que trabalham em conjunto:
 
 ## Integrantes
 
-* João Kanegae
-* Pedro Rodrigues
-* Rafael De Almeida
-* Matheus Henrique
-* Alan Araújo
-* Carlos Augusto
+* João Pedro Kanegae Ohonishi - RA: 12522218740
+* Pedro Rodrigues - RA:
+* Raphael De Almeida - RA: 1252326397
+* Matheus Henrique - RA:
+* Alan Araújo Santos - RA: 12522221956
+* Carlos Augusto - RA:
