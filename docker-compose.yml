@@ -1,0 +1,70 @@
+services:
+  gateway:
+    build: "./api-gateway"
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+      - auth-service
+      - transfer-service
+      - front-end
+    networks:
+      - bradescosafeid
+
+  db:
+    image: mysql:latest
+    container_name: db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: senha
+      MYSQL_DATABASE: 2fa
+    ports:
+      - "3307:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      retries: 5
+    networks:
+      - bradescosafeid
+    volumes:
+      - db_data:/var/lib/mysql
+
+  front-end:
+    build: "./front-end"
+    ports:
+      - "8082:8082"
+    depends_on:
+      db:
+        condition: service_healthy
+    container_name: front-end
+    networks:
+      - bradescosafeid
+
+  auth-service:
+    build: "./auth-service"
+    ports:
+      - "8083:8080"
+    container_name: auth-service
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - bradescosafeid
+
+  transfer-service:
+    build: "./transfer-service"
+    ports:
+      - "8081:8081"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - bradescosafeid
+
+volumes:
+  db_data:
+
+networks:
+  bradescosafeid:
+    driver: bridge

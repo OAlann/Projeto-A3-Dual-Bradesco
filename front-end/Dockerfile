@@ -1,0 +1,17 @@
+FROM eclipse-temurin:17-jdk-alpine
+
+WORKDIR /app
+
+COPY . .
+#COPY mvnw .
+#COPY pom.xml ./
+#COPY src ./src
+
+RUN chmod +x mvnw && ./mvnw clean package -DskipTests
+
+ARG JAR_FILE=target/*.jar
+COPY ${JAR_FILE} app.jar
+
+EXPOSE 8082
+
+CMD ["java", "-jar", "app.jar"]
