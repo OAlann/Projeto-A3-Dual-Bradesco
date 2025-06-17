@@ -159,11 +159,17 @@ O projeto é composto por três serviços principais que trabalham em conjunto:
 
 ---
 
+## Apresentação da API
+
+* Link: https://youtu.be/gfWxVp_VQ6k?si=xPHWa9oKRPtcPafd
+
+---
+
 ## Integrantes
 
 * João Pedro Kanegae Ohonishi - RA: 12522218740
 * Pedro Rodrigues de Oliveira Junior - RA: 12525138689
 * Raphael De Almeida - RA: 1252326397
-* Matheus Henrique - RA: 
+* Matheus Henrique Alves Silva - RA: 12525143183
 * Alan Araújo Santos - RA: 12522221956
 * Carlos Augusto Mantovani da Silva - RA: 12525174571
