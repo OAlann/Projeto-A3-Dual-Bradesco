@@ -161,9 +161,9 @@ O projeto é composto por três serviços principais que trabalham em conjunto:
 
 ## Integrantes
 
-* João Pedro Kanegae Ohonishi - RA: 12522218740
-* Pedro Rodrigues de Oliveira Junior - RA: 12525138689
-* Raphael De Almeida - RA: 1252326397
-* Matheus Henrique - RA: 
-* Alan Araújo Santos - RA: 12522221956
-* Carlos Augusto Mantovani da Silva - RA: 12525174571
+* João Pedro Kanegae Ohonishi
+* Pedro Rodrigues de Oliveira Junior
+* Raphael De Almeida
+* Matheus Henrique
+* Alan Araújo Santos
+* Carlos Augusto Mantovani da Silva
